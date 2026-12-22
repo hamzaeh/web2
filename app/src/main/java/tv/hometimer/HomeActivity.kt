@@ -81,6 +81,7 @@ class HomeActivity : Activity() {
     }
 
     private fun showTime() {
+        findViewById<TextView>(R.id.clock).text = formatClock(this)
         val allowed = store.usage.allowed(store.limits)
         val left = store.remaining()
         val on = TimerService.running != null && store.hasPin

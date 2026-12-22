@@ -12,17 +12,17 @@
     <string name="no_limit_today">لا يوجد حد زمني اليوم</string>
     <string name="time_up">وصلنا إلى القمر!</string>
     <string name="limit_off">الحد الزمني متوقف. يمكن للوالدين إعداده.</string>
-    <string name="hours_minutes">%1$d ساعة و%2$d دقيقة</string>
-    <string name="hours">%d ساعة</string>
-    <string name="minutes">%d دقيقة</string>
-    <string name="seconds">%d ثانية</string>
+    <string name="hours_minutes">%1$s ساعة و%2$s دقيقة</string>
+    <string name="hours">%s ساعة</string>
+    <string name="minutes">%s دقيقة</string>
+    <string name="seconds">%s ثانية</string>
 
     <string name="enter_pin">أدخل الرمز السري</string>
     <string name="new_pin">اختر رمزًا سريًا من 4 أرقام</string>
     <string name="repeat_pin">أدخل الرمز مرة أخرى</string>
     <string name="pin_mismatch">الرمزان غير متطابقين. اختر الرمز من جديد.</string>
     <string name="wrong_pin">الرمز غير صحيح</string>
-    <string name="pin_wait">محاولات خاطئة كثيرة. انتظر %d ثانية.</string>
+    <string name="pin_wait">محاولات خاطئة كثيرة. انتظر %s ثانية.</string>
     <string name="pin_saved">تم حفظ الرمز</string>
     <string name="delete">حذف رقم</string>
 

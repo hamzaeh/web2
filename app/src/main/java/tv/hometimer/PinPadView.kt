@@ -45,7 +45,7 @@ class PinPadView(context: Context, attrs: AttributeSet? = null) : LinearLayout(c
     fun verify(store: Store, entered: String): Boolean {
         if (store.checkPin(entered)) return true
         val wait = store.pinWaitSeconds()
-        message.text = if (wait > 0) context.getString(R.string.pin_wait, wait) else context.getString(R.string.wrong_pin)
+        message.text = if (wait > 0) context.getString(R.string.pin_wait, "$wait") else context.getString(R.string.wrong_pin)
         return false
     }
 
