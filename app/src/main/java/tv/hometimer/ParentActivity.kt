@@ -1,9 +1,7 @@
 package tv.hometimer
 
 import android.app.Activity
-import android.app.role.RoleManager
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -146,7 +144,13 @@ class ParentActivity : Activity() {
             showProtect()
         }
         findViewById<View>(R.id.change_pin).setOnClickListener { choosePin() }
-        findViewById<View>(R.id.set_home).setOnClickListener { requestHome() }
+        val home = findViewById<TextView>(R.id.set_home)
+        fun showHome() = home.setText(if (store.replaceHome) R.string.home_on else R.string.home_off)
+        showHome()
+        home.setOnClickListener {
+            store.replaceHome = !store.replaceHome
+            showHome()
+        }
     }
 
     private fun showStatus() {
@@ -162,21 +166,12 @@ class ParentActivity : Activity() {
         findViewById<View>(R.id.turn_on).visibility = if (on) View.GONE else View.VISIBLE
     }
 
-    private fun requestHome() {
-        val intents = mutableListOf(Intent(Settings.ACTION_HOME_SETTINGS))
-        if (Build.VERSION.SDK_INT >= 29) {
-            val roles = getSystemService(RoleManager::class.java)
-            if (roles?.isRoleAvailable(RoleManager.ROLE_HOME) == true) {
-                intents.add(0, roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
-            }
-        }
-        openSettings(R.string.open_manually_home, *intents.toTypedArray())
-    }
-
     /** Opens the first screen this TV has, and lets it through the settings guard for five minutes. */
     private fun openSettings(fallback: Int, vararg intents: Intent) {
         store.settingsAllowedUntil = SystemClock.elapsedRealtime() + 5 * MINUTE_MS
         for (intent in intents) {
+            // Google TV answers for screens it lacks with an empty stand-in.
+            if (intent.resolveActivity(packageManager)?.packageName == "com.google.android.tv.frameworkpackagestubs") continue
             try {
                 @Suppress("DEPRECATION")
                 startActivityForResult(intent, 1)

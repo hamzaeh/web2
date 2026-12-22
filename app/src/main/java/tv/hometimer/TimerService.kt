@@ -80,6 +80,8 @@ class TimerService : AccessibilityService() {
         })
         running = this
         restartTicker()
+        // At boot the TV's own home screen can already be up, with no further event to react to.
+        if (store.replaceHome && SystemClock.elapsedRealtime() < 3 * MINUTE_MS) openHome()
     }
 
     override fun onDestroy() {
@@ -169,8 +171,23 @@ class TimerService : AccessibilityService() {
             settingsUnlocked = false
             store.settingsAllowedUntil = 0
             if (block?.forSettings == true) removeBlock()
+            if (store.replaceHome && isStockHome(pkg, event.className?.toString())) openHome()
         }
     }
+
+    // Google TV gives its own home screen a priority that no installed app can beat, so choosing
+    // another one in settings has no effect. Opening ours on top works on every TV.
+
+    private fun isStockHome(pkg: String, className: String?): Boolean {
+        val home = homeActivity() ?: return false
+        return home.packageName == pkg && pkg != packageName && home.className == className
+    }
+
+    private fun openHome() = startActivity(
+        Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+
+    private fun homeActivity() =
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(packageManager)
 
     private fun guardSettings() {
         showBlock(BlockView(themed, true, store, onSideButton = {
@@ -191,8 +208,7 @@ class TimerService : AccessibilityService() {
         if (pkg == packageName) return className == HomeActivity::class.java.name
         val keyboards = getSystemService(InputMethodManager::class.java).inputMethodList
         if (keyboards.any { it.packageName == pkg }) return false
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(packageManager)
-        return pkg == home?.packageName ||
+        return pkg == homeActivity()?.packageName ||
             packageManager.getLeanbackLaunchIntentForPackage(pkg) != null ||
             packageManager.getLaunchIntentForPackage(pkg) != null
     }

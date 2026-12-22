@@ -41,6 +41,11 @@ class Store private constructor(context: Context) {
         get() = prefs.getBoolean("protect", true)
         set(value) = prefs.edit().putBoolean("protect", value).apply()
 
+    /** Open TV Home whenever the TV's own home screen appears. */
+    var replaceHome: Boolean
+        get() = prefs.getBoolean("home", false)
+        set(value) = prefs.edit().putBoolean("home", value).apply()
+
     var favourites: List<String>
         get() = prefs.getString("favourites", "")!!.split("|").filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString("favourites", value.joinToString("|")).apply()

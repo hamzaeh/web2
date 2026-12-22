@@ -45,7 +45,6 @@
     <string name="turn_on">Turn on</string>
     <string name="turn_on_help">Choose “TV Home time limit” in Accessibility and switch it on</string>
     <string name="open_manually">Open TV Settings and look for Accessibility</string>
-    <string name="open_manually_home">Open TV Settings, then Apps, to choose the home app</string>
     <string name="time_left_now">Set today\'s remaining time</string>
     <string name="lock_now">Lock now</string>
     <string name="two_hours">2 hours</string>
@@ -57,5 +56,6 @@
     <string name="protect_on">Ask for PIN in TV settings: On</string>
     <string name="protect_off">Ask for PIN in TV settings: Off</string>
     <string name="change_pin">Change PIN</string>
-    <string name="set_home">Use as home screen</string>
+    <string name="home_on">Use as home screen: On</string>
+    <string name="home_off">Use as home screen: Off</string>
 </resources>

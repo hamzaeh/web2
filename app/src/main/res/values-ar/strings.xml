@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">TV Home</string>
+    <string name="service_label">الحد الزمني من TV Home</string>
+    <string name="service_description">يحسب مدة استخدام التلفاز كل يوم ويعرض شاشة الرمز السري عند انتهاء الوقت. يعرف التطبيق المفتوح فقط، ولا يرى ما يظهر على الشاشة.</string>
+
+    <string name="parent_area">حدود الوقت</string>
+    <string name="tv_settings">إعدادات التلفاز</string>
+    <string name="favourites">المفضلة</string>
+    <string name="all_apps">كل التطبيقات</string>
+    <string name="favourite_hint">اضغط مطولًا على OK فوق أي تطبيق لإضافته إلى المفضلة أو إزالته منها</string>
+    <string name="cannot_open">تعذّر فتح هذا التطبيق</string>
+    <string name="time_left">الوقت المتبقي اليوم: %s</string>
+    <string name="no_limit_today">لا يوجد حد زمني اليوم</string>
+    <string name="time_up">انتهى وقت اليوم</string>
+    <string name="limit_off">الحد الزمني متوقف. افتح «حدود الوقت» لإعداده.</string>
+    <string name="hours_minutes">%1$d س %2$d د</string>
+    <string name="hours">%d س</string>
+    <string name="minutes">%d د</string>
+    <string name="seconds">%d ث</string>
+
+    <string name="enter_pin">أدخل الرمز السري</string>
+    <string name="new_pin">اختر رمزًا سريًا من 4 أرقام</string>
+    <string name="repeat_pin">أدخل الرمز مرة أخرى</string>
+    <string name="pin_mismatch">الرمزان غير متطابقين. اختر الرمز من جديد.</string>
+    <string name="wrong_pin">الرمز غير صحيح</string>
+    <string name="pin_wait">محاولات خاطئة كثيرة. انتظر %d ثانية.</string>
+    <string name="pin_saved">تم حفظ الرمز</string>
+    <string name="delete">حذف رقم</string>
+
+    <string name="lock_title">انتهى الوقت</string>
+    <string name="lock_message">انتهى وقت التلفاز لهذا اليوم. يمكن لأحد الوالدين إدخال الرمز لإضافة وقت.</string>
+    <string name="gate_title">الإعدادات محمية</string>
+    <string name="gate_message">أدخل الرمز السري لفتح إعدادات التلفاز.</string>
+    <string name="turn_off">إطفاء التلفاز</string>
+    <string name="go_back">رجوع</string>
+    <string name="add_how_much">كم من الوقت تريد إضافته؟</string>
+    <string name="add_15">15 دقيقة</string>
+    <string name="add_30">30 دقيقة</string>
+    <string name="add_60">ساعة واحدة</string>
+    <string name="rest_of_day">بقية اليوم</string>
+    <string name="warning">الوقت المتبقي: %s</string>
+
+    <string name="status_on">الحد الزمني مفعّل</string>
+    <string name="status_off">الحد الزمني متوقف</string>
+    <string name="turn_on">تفعيل</string>
+    <string name="turn_on_help">اختر «الحد الزمني من TV Home» في إمكانية الوصول ثم فعّله</string>
+    <string name="open_manually">افتح إعدادات التلفاز وابحث عن إمكانية الوصول</string>
+    <string name="time_left_now">حدد الوقت المتبقي لهذا اليوم</string>
+    <string name="lock_now">قفل الآن</string>
+    <string name="two_hours">ساعتان</string>
+    <string name="no_limit">بلا حد</string>
+    <string name="no_tv">بدون تلفاز</string>
+    <string name="daily_limits">الحدود اليومية</string>
+    <string name="daily_hint">اضغط يمينًا للزيادة ويسارًا للنقصان</string>
+    <string name="options">الخيارات</string>
+    <string name="protect_on">طلب الرمز في إعدادات التلفاز: مفعّل</string>
+    <string name="protect_off">طلب الرمز في إعدادات التلفاز: متوقف</string>
+    <string name="change_pin">تغيير الرمز</string>
+    <string name="home_on">استخدام كشاشة رئيسية: مفعّل</string>
+    <string name="home_off">استخدام كشاشة رئيسية: متوقف</string>
+</resources>

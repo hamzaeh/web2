@@ -184,6 +184,44 @@ class TvTest {
         assertNull(s.block)
     }
 
+    @Test fun `replaces the TV's own home screen only when switched on`() {
+        installApp("com.stock", "Stock", Intent.CATEGORY_HOME)
+        val s = startService()
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivity(context.packageManager)
+        assertEquals("com.stock", home.packageName)
+        fun homePressed(screen: String) = s.onAccessibilityEvent(
+            AccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply {
+                packageName = "com.stock"; className = screen
+            })
+        val app = shadowOf(RuntimeEnvironment.getApplication())
+        while (app.nextStartedActivity != null) Unit
+        homePressed("com.stock.Main")
+        assertNull(app.nextStartedActivity)
+        store.replaceHome = true
+        homePressed("com.stock.QuickSettings")
+        assertNull(app.nextStartedActivity)
+        homePressed("com.stock.Main")
+        assertEquals(HomeActivity::class.java.name, app.nextStartedActivity.component!!.className)
+    }
+
+    @Test @Config(qualifiers = "+ar-ldrtl")
+    fun `Arabic screens`() {
+        installApp("com.video", "Video")
+        store.setPin("1234")
+        startService()
+        val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        wait(seconds = 1)
+        assertEquals("com.video/.Main", home.window.decorView.findFocus()?.tag)
+        home.window.decorView.save("ar-home")
+        val parent = Robolectric.buildActivity(ParentActivity::class.java).setup().get()
+        parent.findViewById<View>(R.id.pin_pad).type("1234")
+        assertEquals(View.VISIBLE, parent.findViewById<View>(R.id.panel).visibility)
+        parent.window.decorView.save("ar-parent")
+        parent.window.decorView.find(R.string.lock_now).performClick()
+        wait(seconds = 1)
+        service!!.block!!.save("ar-lock")
+    }
+
     @Test fun `home shows apps and favourites`() {
         listOf("YouTube", "Netflix", "Prime Video", "Spotify", "Plex", "Kodi", "Arte", "Twitch", "VLC").forEach {
             installApp("com." + it.lowercase().replace(" ", ""), it)

@@ -27,8 +27,9 @@ TVs that only offer Wireless debugging need `adb pair` first, with the code show
 
 1. Open **TV Home**, choose **Time limits**, and create a PIN.
 2. Choose **Turn on**, then switch on **TV Home time limit** in Accessibility.
-3. Choose **Use as home screen**. Some Google TV models do not allow another home screen;
-   there, open TV Home like any other app. The time limit works either way.
+3. Switch on **Use as home screen**. The Home button then opens TV Home, also on Google TV models
+   that do not let you choose a home app. This needs the time limit to be on. Switch it off to get
+   the TV's own home screen back.
 
 If the TV has no such Accessibility entry, or refuses to switch it on, use the computer. This
 replaces any other accessibility service that is switched on:

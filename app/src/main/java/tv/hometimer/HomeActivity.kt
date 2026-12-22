@@ -77,7 +77,7 @@ class HomeActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // As the home screen there is nothing to go back to; opened as an app, Back leaves it.
-        if (intent?.hasCategory(Intent.CATEGORY_HOME) != true) @Suppress("DEPRECATION") super.onBackPressed()
+        if (!store.replaceHome && intent?.hasCategory(Intent.CATEGORY_HOME) != true) @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -140,6 +140,8 @@ class HomeActivity : Activity() {
         val target = focusKey?.let { rows.findViewWithTag<View>(it) }
             ?: (favourites.firstOrNull() ?: apps.firstOrNull())?.let { rows.findViewWithTag(it.key) }
         target?.requestFocus()
+        // New tiles may only be able to take the focus once they have been laid out.
+        rows.post { if (rows.findFocus() == null) target?.requestFocus() }
     }
 
     private fun addSection(title: Int, items: List<App>) {
