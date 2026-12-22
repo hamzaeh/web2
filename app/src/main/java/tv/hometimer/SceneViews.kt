@@ -8,32 +8,31 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.Shader
-import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** A view that redraws gently while it is on screen. */
-abstract class LivingView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
+/**
+ * A picture that is drawn once and again only when it changes. It must not be animated: redrawing
+ * the whole screen all the time slowed a TV with 2 GB of memory until the remote stopped working.
+ */
+abstract class SceneView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     protected val art = Art()
     protected val dp = resources.displayMetrics.density
-    protected val seconds: Float get() = (SystemClock.uptimeMillis() % 3_600_000) / 1000f
+    protected val seconds = 1f
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    final override fun onDraw(canvas: Canvas) {
-        paint(canvas)
-        if (isShown) postInvalidateDelayed(40)
-    }
+    final override fun onDraw(canvas: Canvas) = paint(canvas)
 
     protected abstract fun paint(canvas: Canvas)
 }
 
-/** Night sky with twinkling stars, a planet, and the hills of a purple world. */
-class SpaceView(context: Context, attrs: AttributeSet? = null) : LivingView(context, attrs) {
+/** Night sky with stars, a planet, and the hills of a purple world. */
+class SpaceView(context: Context, attrs: AttributeSet? = null) : SceneView(context, attrs) {
     private class Star(val x: Float, val y: Float, val size: Float, val phase: Float)
 
     private val stars = Random(7).let { r -> List(80) { Star(r.nextFloat(), r.nextFloat() * .85f, .8f + 1.8f * r.nextFloat(), 6.3f * r.nextFloat()) } }
@@ -76,7 +75,7 @@ class SpaceView(context: Context, attrs: AttributeSet? = null) : LivingView(cont
 }
 
 /** Time as a trip: the rocket leaves Earth in the morning and lands on the moon when time is up. */
-class JourneyView(context: Context, attrs: AttributeSet? = null) : LivingView(context, attrs) {
+class JourneyView(context: Context, attrs: AttributeSet? = null) : SceneView(context, attrs) {
     private val path = Path()
     private val measure = PathMeasure()
     private val travelled = Path()
@@ -91,9 +90,12 @@ class JourneyView(context: Context, attrs: AttributeSet? = null) : LivingView(co
 
     /** 0 on Earth, 1 on the moon. */
     var progress = 0f
-        set(value) { field = value.coerceIn(0f, 1f); invalidate() }
+        set(value) {
+            val step = (value.coerceIn(0f, 1f) * STEPS).toInt() / STEPS
+            if (step != field) { field = step; invalidate() }
+        }
     var mood = Mood.HAPPY
-        set(value) { field = value; invalidate() }
+        set(value) { if (value != field) { field = value; invalidate() } }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         path.rewind()
@@ -138,10 +140,15 @@ class JourneyView(context: Context, attrs: AttributeSet? = null) : LivingView(co
         draw()
         canvas.restore()
     }
+
+    private companion object {
+        /** The rocket moves in this many small jumps, about one a minute on a two hour trip. */
+        const val STEPS = 200f
+    }
 }
 
 /** The moon on its own: asleep on the lock screen, awake in front of the settings. */
-class MoonView(context: Context, attrs: AttributeSet? = null) : LivingView(context, attrs) {
+class MoonView(context: Context, attrs: AttributeSet? = null) : SceneView(context, attrs) {
     var mood = Mood.ASLEEP
 
     override fun paint(canvas: Canvas) {

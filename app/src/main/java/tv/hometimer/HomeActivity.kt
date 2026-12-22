@@ -85,7 +85,7 @@ class HomeActivity : Activity() {
     }
 
     private fun showTime() {
-        findViewById<TextView>(R.id.clock).text = formatClock(this)
+        show(R.id.clock, formatClock(this))
         val allowed = store.usage.allowed(store.limits)
         val left = store.remaining()
         val on = TimerService.running != null && store.hasPin
@@ -94,19 +94,25 @@ class HomeActivity : Activity() {
 
         journey.progress = if (limited && allowed!! > 0) 1f - left!!.toFloat() / allowed else if (limited) 1f else 0f
         journey.mood = if (limited && left == 0L) Mood.ASLEEP else if (ending) Mood.SLEEPY else Mood.HAPPY
-        findViewById<TextView>(R.id.time_text).text = when {
+        show(R.id.time_text, when {
             !on -> getString(R.string.hello)
             !limited -> getString(R.string.no_limit_today)
             left == 0L -> getString(R.string.time_up)
             else -> formatTime(this, left!!)
-        }
-        findViewById<TextView>(R.id.time_note).text = when {
+        })
+        show(R.id.time_note, when {
             !on -> getString(R.string.limit_off)
             !limited -> getString(R.string.trip_free)
             left == 0L -> ""
             ending -> getString(R.string.trip_ending)
             else -> getString(R.string.trip_going)
-        }
+        })
+    }
+
+    /** Setting even the same text makes the TV lay out and draw the screen again. */
+    private fun show(id: Int, text: String) {
+        val view = findViewById<TextView>(id)
+        if (view.text.toString() != text) view.text = text
     }
 
     private fun showApps() {

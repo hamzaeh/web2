@@ -296,6 +296,15 @@ class TvTest {
         assertEquals("com.youtube/.Main", screen.findFocus()?.tag)
     }
 
+    @Test fun `an idle home screen does not keep drawing`() {
+        val screen = Robolectric.buildActivity(HomeActivity::class.java).setup().get().window.decorView
+        wait(seconds = 5)
+        var frames = 0
+        screen.viewTreeObserver.addOnPreDrawListener { frames++; true }
+        wait(seconds = 20)
+        assertTrue("$frames frames in 20 s", frames <= 2)
+    }
+
     @Test fun `the parent screen works with a mouse remote and needs one click per key`() {
         val activity = Robolectric.buildActivity(ParentActivity::class.java).setup().get()
         val pad = activity.findViewById<View>(R.id.pin_pad)
