@@ -1,0 +1,41 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <tv.hometimer.PinPadView android:id="@+id/pin_pad"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" />
+    <ScrollView android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:focusable="false" android:paddingTop="27dp" android:paddingBottom="27dp"
+        android:scrollbars="none" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="48dp" android:paddingEnd="48dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/status" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:textColor="@color/text" android:textSize="28sp" />
+                    <TextView android:id="@+id/status_detail" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:textColor="@color/text_dim" android:textSize="16sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/turn_on" style="@style/TvButton" android:text="@string/turn_on" />
+            </LinearLayout>
+            <TextView style="@style/Heading" android:text="@string/time_left_now" />
+            <LinearLayout android:id="@+id/now_row" android:orientation="horizontal" android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+            <TextView style="@style/Heading" android:text="@string/options" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/set_home" style="@style/TvButton" android:layout_marginEnd="9dp"
+                    android:text="@string/set_home" />
+                <TextView android:id="@+id/change_pin" style="@style/TvButton" android:layout_marginEnd="9dp"
+                    android:text="@string/change_pin" />
+                <TextView android:id="@+id/protect" style="@style/TvButton" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView style="@style/Heading" android:layout_width="wrap_content" android:text="@string/daily_limits" />
+                <TextView style="@style/Heading" android:layout_marginStart="16dp" android:text="@string/daily_hint"
+                    android:textColor="@color/text" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/days" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

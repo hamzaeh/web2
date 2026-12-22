@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="160dp" android:layout_height="wrap_content" android:layout_marginEnd="16dp"
+    android:layout_marginTop="6dp" android:layout_marginBottom="10dp"
+    android:orientation="vertical" android:focusable="true" android:clickable="true" android:longClickable="true">
+    <FrameLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="90dp"
+        android:duplicateParentState="true"
+        android:background="@drawable/card_bg" android:foreground="@drawable/tile_focus">
+        <ImageView android:id="@+id/art" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+    <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:ellipsize="end" android:gravity="center" android:singleLine="true"
+        android:textColor="@color/text" android:textSize="14sp" />
+</LinearLayout>

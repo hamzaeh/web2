@@ -1,0 +1,227 @@
+package tv.hometimer
+
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.time.Duration
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Screens and service together on a 1080p TV. Screens are saved to app/build/screens. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")
+class TvTest {
+    private val context: Context get() = RuntimeEnvironment.getApplication()
+    private lateinit var store: Store
+    private var service: TimerService? = null
+
+    @Before fun setUp() {
+        // A TV is used with a remote, not by touch.
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        Store.reset()
+        store = Store.get(context)
+        store.limits = List(7) { 60 }
+    }
+
+    @After fun tearDown() { service?.onDestroy() }
+
+    private fun startService(): TimerService {
+        val s = Robolectric.buildService(TimerService::class.java).create().get()
+        TimerService::class.java.getDeclaredMethod("onServiceConnected").apply { isAccessible = true }.invoke(s)
+        service = s
+        return s
+    }
+
+    private fun wait(minutes: Long = 0, seconds: Long = 0) =
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(minutes * 60 + seconds))
+
+    private fun View.type(pin: String) = pin.forEach {
+        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_0 + (it - '0')))
+    }
+
+    private fun View.find(label: Int): View = all().first { it is TextView && it.text == context.getString(label) }
+    private fun View.all(): List<View> =
+        listOf(this) + if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).all() } else emptyList()
+
+    private fun View.save(name: String) {
+        measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY))
+        layout(0, 0, 1920, 1080)
+        viewTreeObserver.dispatchOnPreDraw() // text is positioned here
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        draw(Canvas(bitmap).apply { drawColor(Color.BLACK) })
+        val file = File("build/screens/$name.png").apply { parentFile!!.mkdirs() }
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun installApp(pkg: String, label: String, category: String = Intent.CATEGORY_LEANBACK_LAUNCHER) {
+        val name = ComponentName(pkg, "$pkg.Main")
+        shadowOf(context.packageManager).apply {
+            addOrUpdateActivity(ActivityInfo().apply {
+                packageName = pkg
+                this.name = name.className
+                nonLocalizedLabel = label
+                exported = true
+                applicationInfo = ApplicationInfo().apply { packageName = pkg }
+            })
+            addIntentFilterForActivity(name, IntentFilter(Intent.ACTION_MAIN).apply {
+                addCategory(category)
+                addCategory(Intent.CATEGORY_DEFAULT)
+            })
+        }
+    }
+
+    private fun TimerService.windowOpened(pkg: String) = onAccessibilityEvent(
+        AccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED).apply { packageName = pkg; className = "X" })
+
+    @Test fun `warns, locks when time is up, and the PIN adds time`() {
+        store.setPin("1234")
+        val s = startService()
+        wait(minutes = 49)
+        assertNull(s.warningText)
+        wait(minutes = 1, seconds = 2)
+        assertEquals("10 min of TV time left", s.warningText)
+        wait(seconds = 15)
+        assertNull(s.warningText)
+        wait(minutes = 9)
+        assertTrue(s.warningText!!.endsWith(" s of TV time left"))
+        assertNull(s.block)
+        wait(minutes = 1)
+        val block = s.block!!
+        assertFalse(block.forSettings)
+        assertTrue(shadowOf(s).globalActionsPerformed.contains(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME))
+        wait(seconds = 1)
+        assertEquals("1", (block.findFocus() as TextView).text)
+        block.save("lock")
+
+        block.type("9999")
+        assertEquals(View.GONE, block.findViewById<View>(R.id.grants).visibility)
+        block.type("1234")
+        assertEquals(View.VISIBLE, block.findViewById<View>(R.id.grants).visibility)
+        wait(seconds = 1)
+        assertEquals(block.find(R.string.add_15), block.findFocus())
+        block.save("lock-add-time")
+        block.find(R.string.add_15).performClick()
+        assertNull(s.block)
+        wait(minutes = 14)
+        assertNull(s.block)
+        wait(minutes = 1, seconds = 2)
+        assertNotNull(s.block)
+    }
+
+    @Test fun `usage survives a restart and does not count while the screen is off`() {
+        store.setPin("1234")
+        val s = startService()
+        wait(minutes = 30)
+        shadowOf(context.getSystemService(android.os.PowerManager::class.java)).turnScreenOn(false)
+        context.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
+        wait(minutes = 100)
+        s.onDestroy()
+        service = null
+        Store.reset()
+        assertEquals("30 min", formatTime(context, Store.get(context).remaining()!!))
+    }
+
+    @Test fun `never locks before a PIN exists`() {
+        val s = startService()
+        wait(minutes = 200)
+        assertNull(s.block)
+    }
+
+    @Test fun `five wrong PINs force a wait`() {
+        store.setPin("1234")
+        repeat(5) { assertFalse(store.checkPin("0000")) }
+        assertFalse(store.checkPin("1234"))
+        wait(seconds = 61)
+        assertTrue(store.checkPin("1234"))
+    }
+
+    @Test fun `TV settings need the PIN until another app is opened`() {
+        installApp("com.video", "Video")
+        store.setPin("1234")
+        val s = startService()
+        s.windowOpened("com.android.tv.settings")
+        s.block!!.save("settings-guard")
+        s.block!!.type("1234")
+        assertNull(s.block)
+        s.windowOpened("com.android.tv.settings")
+        assertNull(s.block)
+        s.windowOpened("com.video")
+        s.windowOpened("com.android.tv.settings")
+        assertTrue(s.block!!.forSettings)
+        s.block!!.find(R.string.go_back).performClick()
+        wait(seconds = 1)
+        assertNull(s.block)
+    }
+
+    @Test fun `home shows apps and favourites`() {
+        listOf("YouTube", "Netflix", "Prime Video", "Spotify", "Plex", "Kodi", "Arte", "Twitch", "VLC").forEach {
+            installApp("com." + it.lowercase().replace(" ", ""), it)
+        }
+        installApp("com.phoneapp", "Phone App", Intent.CATEGORY_LAUNCHER)
+        store.setPin("1234")
+        startService()
+        val activity = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        val content = activity.window.decorView
+        assertNotNull(content.all().firstOrNull { it is TextView && it.text == "Phone App" })
+        for (name in listOf("com.netflix", "com.youtube")) {
+            assertTrue(content.findViewWithTag<View>("$name/.Main").performLongClick())
+        }
+        assertEquals(listOf("com.netflix/.Main", "com.youtube/.Main"), store.favourites)
+        wait(minutes = 20)
+        content.save("home")
+        content.findViewWithTag<View>("com.kodi/.Main").performClick()
+        assertEquals("com.kodi", shadowOf(activity as Activity).nextStartedActivity.component!!.packageName)
+    }
+
+    @Test fun `parent area creates a PIN and changes limits without locking midway`() {
+        val s = startService()
+        val activity = Robolectric.buildActivity(ParentActivity::class.java).setup().get()
+        val pad = activity.findViewById<View>(R.id.pin_pad)
+        pad.type("1111")
+        pad.type("2222")
+        assertFalse(store.hasPin)
+        pad.type("1234")
+        pad.type("1234")
+        assertTrue(store.hasPin)
+        val days = activity.findViewById<LinearLayout>(R.id.days)
+        activity.window.decorView.save("parent")
+        repeat(4) { days.getChildAt(0).dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT)) }
+        assertEquals(listOf(0, 60, 60, 60, 60, 60, 60), store.limits)
+        store.limits = List(7) { 0 }
+        wait(seconds = 5)
+        assertNull(s.block)
+        activity.window.decorView.find(R.string.lock_now).performClick()
+        assertNotNull(s.block)
+    }
+}

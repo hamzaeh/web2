@@ -1,0 +1,61 @@
+<resources>
+    <string name="app_name">TV Home</string>
+    <string name="service_label">TV Home time limit</string>
+    <string name="service_description">Counts how long the TV is used each day and shows a PIN screen when the time is up. It sees which app is open, but not what is on the screen.</string>
+
+    <string name="parent_area">Time limits</string>
+    <string name="tv_settings">TV settings</string>
+    <string name="favourites">Favourites</string>
+    <string name="all_apps">All apps</string>
+    <string name="favourite_hint">Hold OK on an app to add it to Favourites or remove it</string>
+    <string name="cannot_open">This app could not be opened</string>
+    <string name="time_left">%s left today</string>
+    <string name="no_limit_today">No time limit today</string>
+    <string name="time_up">Time is up for today</string>
+    <string name="limit_off">Time limit is off. Open Time limits to set it up.</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="hours">%d h</string>
+    <string name="minutes">%d min</string>
+    <string name="seconds">%d s</string>
+
+    <string name="enter_pin">Enter PIN</string>
+    <string name="new_pin">Choose a 4-digit PIN</string>
+    <string name="repeat_pin">Enter the PIN again</string>
+    <string name="pin_mismatch">The PINs did not match. Choose a PIN again.</string>
+    <string name="wrong_pin">Wrong PIN</string>
+    <string name="pin_wait">Too many wrong tries. Wait %d seconds.</string>
+    <string name="pin_saved">PIN saved</string>
+    <string name="delete">Delete digit</string>
+
+    <string name="lock_title">Time is up</string>
+    <string name="lock_message">Today\'s TV time is used. A parent can enter the PIN to add more.</string>
+    <string name="gate_title">Settings are protected</string>
+    <string name="gate_message">Enter the PIN to open TV settings.</string>
+    <string name="turn_off">Turn TV off</string>
+    <string name="go_back">Go back</string>
+    <string name="add_how_much">Add how much time?</string>
+    <string name="add_15">15 minutes</string>
+    <string name="add_30">30 minutes</string>
+    <string name="add_60">1 hour</string>
+    <string name="rest_of_day">Rest of today</string>
+    <string name="warning">%s of TV time left</string>
+
+    <string name="status_on">Time limit is on</string>
+    <string name="status_off">Time limit is off</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_on_help">Choose “TV Home time limit” in Accessibility and switch it on</string>
+    <string name="open_manually">Open TV Settings and look for Accessibility</string>
+    <string name="open_manually_home">Open TV Settings, then Apps, to choose the home app</string>
+    <string name="time_left_now">Set today\'s remaining time</string>
+    <string name="lock_now">Lock now</string>
+    <string name="two_hours">2 hours</string>
+    <string name="no_limit">No limit</string>
+    <string name="no_tv">No TV</string>
+    <string name="daily_limits">Daily limits</string>
+    <string name="daily_hint">Press left or right to change a day</string>
+    <string name="options">Options</string>
+    <string name="protect_on">Ask for PIN in TV settings: On</string>
+    <string name="protect_off">Ask for PIN in TV settings: Off</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="set_home">Use as home screen</string>
+</resources>
