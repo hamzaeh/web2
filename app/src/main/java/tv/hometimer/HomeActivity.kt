@@ -22,10 +22,13 @@ class HomeActivity : Activity() {
     private lateinit var journey: JourneyView
     private val handler = Handler(Looper.getMainLooper())
     private var shown: List<String>? = null
+    private var selected: String? = null
+    private lateinit var selection: SelectionKeeper
 
     private val clock = object : Runnable {
         override fun run() {
             showTime()
+            selection.restore()
             handler.postDelayed(this, 1000)
         }
     }
@@ -42,6 +45,7 @@ class HomeActivity : Activity() {
         store = Store.get(this)
         rows = findViewById(R.id.rows)
         journey = findViewById(R.id.journey)
+        selection = SelectionKeeper(window.decorView, ::startTile)
         findViewById<View>(R.id.parent_button).setOnClickListener {
             startActivity(Intent(this, ParentActivity::class.java))
         }
@@ -107,6 +111,7 @@ class HomeActivity : Activity() {
 
     private fun showApps() {
         val chosen = store.favourites
+        val keep = selected
         if (chosen == shown) return
         shown = chosen
         rows.removeAllViews()
@@ -121,11 +126,17 @@ class HomeActivity : Activity() {
             chunk.forEachIndexed { c, app -> row.addView(sticker(app, r * COLUMNS + c, row)) }
             rows.addView(row)
         }
+        selected = keep
         // New tiles may only be able to take the focus once they have been laid out.
-        val first = apps.firstOrNull()?.let { rows.findViewWithTag<View>(it.key) } ?: findViewById(R.id.parent_button)
-        first.requestFocus()
-        rows.post { if (rows.findFocus() == null) first.requestFocus() }
+        val start = startTile()
+        start.select()
+        rows.post { if (rows.findFocus() == null) start.select() }
     }
+
+    /** The tile that was selected last, or else the first one. */
+    private fun startTile(): View = selected?.let { rows.findViewWithTag(it) }
+        ?: (rows.getChildAt(0) as? LinearLayout)?.getChildAt(0)
+        ?: findViewById(R.id.parent_button)
 
     /** Tiles look like stickers put on by hand: each a little crooked, straightening up when chosen. */
     private fun sticker(app: App, index: Int, row: LinearLayout): View {
@@ -136,6 +147,7 @@ class HomeActivity : Activity() {
         val tilt = TILTS[index % TILTS.size]
         view.rotation = tilt
         view.setOnFocusChangeListener { v, focused ->
+            if (focused) selected = app.key
             v.animate().scaleX(if (focused) 1.13f else 1f).scaleY(if (focused) 1.13f else 1f)
                 .rotation(if (focused) 0f else tilt)
                 .setInterpolator(OvershootInterpolator(3f)).setDuration(260).start()

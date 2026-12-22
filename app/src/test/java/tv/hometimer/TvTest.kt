@@ -12,6 +12,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
@@ -251,6 +252,63 @@ class TvTest {
         assertEquals("com.cartoons", shadowOf(activity as Activity).nextStartedActivity.component!!.packageName)
         wait(minutes = 33)
         content.save("home-ending")
+    }
+
+    /** What Android does when an air mouse, a phone remote or a finger is used. */
+    private fun View.touchMode(on: Boolean) {
+        val root = View::class.java.getMethod("getViewRootImpl").invoke(this)
+        root.javaClass.getDeclaredMethod("ensureTouchModeLocally", Boolean::class.java)
+            .apply { isAccessible = true }.invoke(root, on)
+        assertEquals(on, isInTouchMode)
+    }
+
+    private fun View.tap() {
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            dispatchTouchEvent(MotionEvent.obtain(0, 0, action, width / 2f, height / 2f, 0))
+            wait(seconds = 1)
+        }
+    }
+
+    @Test fun `the remote always has something selected`() {
+        listOf("YouTube", "Cartoons").forEach { installApp("com." + it.lowercase(), it) }
+        store.favourites = listOf("com.youtube/.Main", "com.cartoons/.Main")
+        val controller = Robolectric.buildActivity(HomeActivity::class.java).setup()
+        val screen = controller.get().window.decorView
+        wait(seconds = 1)
+        assertEquals("com.youtube/.Main", screen.findFocus()?.tag)
+        screen.findViewWithTag<View>("com.cartoons/.Main").requestFocus()
+
+        screen.touchMode(true)
+        wait(seconds = 2)
+        assertEquals("com.cartoons/.Main", screen.findFocus()?.tag)
+        screen.touchMode(false)
+        assertEquals("com.cartoons/.Main", screen.findFocus()?.tag)
+
+        // A change to the front page keeps the selection, unless that app is gone.
+        store.favourites = listOf("com.cartoons/.Main", "com.youtube/.Main").reversed() + "com.gone/.Main"
+        controller.pause().stop().start().resume()
+        wait(seconds = 2)
+        assertEquals("com.cartoons/.Main", screen.findFocus()?.tag)
+        screen.touchMode(true)
+        store.favourites = listOf("com.youtube/.Main")
+        controller.pause().stop().start().resume()
+        wait(seconds = 2)
+        assertEquals("com.youtube/.Main", screen.findFocus()?.tag)
+    }
+
+    @Test fun `the parent screen works with a mouse remote and needs one click per key`() {
+        val activity = Robolectric.buildActivity(ParentActivity::class.java).setup().get()
+        val pad = activity.findViewById<View>(R.id.pin_pad)
+        val screen = activity.window.decorView
+        wait(seconds = 1)
+        screen.touchMode(true)
+        wait(seconds = 2)
+        assertNotNull(screen.findFocus())
+        repeat(2) { for (digit in "1234") pad.all().first { it is TextView && it.text == "$digit" }.tap() }
+        assertTrue(store.hasPin)
+        assertTrue(store.checkPin("1234"))
+        wait(seconds = 1)
+        assertTrue(screen.findFocus()!!.isShown)
     }
 
     @Test fun `parent area creates a PIN and changes limits without locking midway`() {

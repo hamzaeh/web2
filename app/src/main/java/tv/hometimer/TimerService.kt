@@ -118,6 +118,7 @@ class TimerService : AccessibilityService() {
         }
         if (!store.hasPin) return true // not set up yet, so there would be no way to unlock
 
+        block?.selection?.restore()
         val locked = block?.forSettings == false
         if (!locked) store.use(elapsed)
         if (now - lastSave > 15_000) {

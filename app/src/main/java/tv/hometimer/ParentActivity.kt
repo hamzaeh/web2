@@ -22,6 +22,7 @@ class ParentActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_parent)
+        SelectionKeeper(window.decorView)
         store = Store.get(this)
         pad = findViewById(R.id.pin_pad)
         panel = findViewById(R.id.panel)

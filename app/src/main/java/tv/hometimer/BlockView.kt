@@ -19,6 +19,7 @@ class BlockView(
 ) : FrameLayout(context) {
     private val pad: PinPadView
     private val grants: LinearLayout
+    val selection = SelectionKeeper(this) { if (grantsShown()) grants.getChildAt(1) else null }
 
     init {
         LayoutInflater.from(context).inflate(R.layout.overlay_block, this)
@@ -50,6 +51,8 @@ class BlockView(
         showPad()
     }
 
+    private fun grantsShown() = grants.visibility == View.VISIBLE
+
     fun showPad() {
         grants.visibility = View.GONE
         pad.visibility = View.VISIBLE
@@ -60,8 +63,8 @@ class BlockView(
     private fun showGrants() {
         grants.visibility = View.VISIBLE
         pad.visibility = View.GONE
-        grants.getChildAt(1).requestFocus()
-        post { if (grants.isShown && grants.findFocus() == null) grants.getChildAt(1).requestFocus() }
+        grants.getChildAt(1).select()
+        post { if (grants.isShown && grants.findFocus() == null) grants.getChildAt(1).select() }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

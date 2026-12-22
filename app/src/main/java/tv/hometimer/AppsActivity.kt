@@ -22,6 +22,7 @@ class AppsActivity : Activity() {
             for (app in chunk) row.addView(tile(app, row))
             rows.addView(row)
         }
+        SelectionKeeper(window.decorView)
         rows.post { if (rows.findFocus() == null) rows.requestFocus() }
     }
 

@@ -51,8 +51,8 @@ class PinPadView(context: Context, attrs: AttributeSet? = null) : LinearLayout(c
 
     /** Also asks after layout, when a pad that has only just been shown can take the focus. */
     fun focusPad() {
-        firstKey.requestFocus()
-        post { if (isShown && findFocus() == null) firstKey.requestFocus() }
+        firstKey.select()
+        post { if (isShown && findFocus() == null) firstKey.select() }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
