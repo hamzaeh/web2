@@ -206,7 +206,8 @@ class TvTest {
 
     @Test @Config(qualifiers = "+ar-ldrtl")
     fun `Arabic screens`() {
-        installApp("com.video", "Video")
+        listOf("Video", "YouTube", "Cartoons", "TV").forEach { installApp("com." + it.lowercase(), it) }
+        store.favourites = listOf("com.video/.Main", "com.youtube/.Main", "com.cartoons/.Main", "com.tv/.Main")
         store.setPin("1234")
         startService()
         val home = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
@@ -222,24 +223,31 @@ class TvTest {
         service!!.block!!.save("ar-lock")
     }
 
-    @Test fun `home shows apps and favourites`() {
-        listOf("YouTube", "Netflix", "Prime Video", "Spotify", "Plex", "Kodi", "Arte", "Twitch", "VLC").forEach {
+    @Test fun `children only see the apps a parent chose`() {
+        listOf("YouTube", "Netflix", "Prime Video", "Cartoons", "Apple TV").forEach {
             installApp("com." + it.lowercase().replace(" ", ""), it)
         }
         installApp("com.phoneapp", "Phone App", Intent.CATEGORY_LAUNCHER)
         store.setPin("1234")
         startService()
+        val all = Robolectric.buildActivity(AppsActivity::class.java).setup().get().window.decorView
+        for (name in listOf("com.youtube", "com.cartoons", "com.appletv", "com.phoneapp")) {
+            assertTrue(all.findViewWithTag<View>("$name/.Main").performLongClick())
+        }
+        assertTrue(all.findViewWithTag<View>("com.phoneapp/.Main").performLongClick()) // and off again
+        all.save("all-apps")
+        assertEquals(listOf("com.youtube/.Main", "com.cartoons/.Main", "com.appletv/.Main"), store.favourites)
+
         val activity = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
         val content = activity.window.decorView
-        assertNotNull(content.all().firstOrNull { it is TextView && it.text == "Phone App" })
-        for (name in listOf("com.netflix", "com.youtube")) {
-            assertTrue(content.findViewWithTag<View>("$name/.Main").performLongClick())
-        }
-        assertEquals(listOf("com.netflix/.Main", "com.youtube/.Main"), store.favourites)
         wait(minutes = 20)
         content.save("home")
-        content.findViewWithTag<View>("com.kodi/.Main").performClick()
-        assertEquals("com.kodi", shadowOf(activity as Activity).nextStartedActivity.component!!.packageName)
+        assertNull(content.findViewWithTag<View>("com.netflix/.Main"))
+        assertEquals("com.youtube/.Main", content.findFocus()?.tag)
+        content.findViewWithTag<View>("com.cartoons/.Main").performClick()
+        assertEquals("com.cartoons", shadowOf(activity as Activity).nextStartedActivity.component!!.packageName)
+        wait(minutes = 33)
+        content.save("home-ending")
     }
 
     @Test fun `parent area creates a PIN and changes limits without locking midway`() {

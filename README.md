@@ -2,7 +2,8 @@
 
 A simple home screen and daily time limit for Android TV / Google TV (Android 8 or newer).
 
-- Large app tiles, favourites (hold OK on an app), clock, and the time left today
+- A children's home page: time left is a rocket flying to the moon, and only the apps you choose are there
+- Every other app is behind the PIN, under Parents > All apps; hold OK there to add or remove an app
 - A separate limit for each weekday, 2 hours by default
 - Warnings at 10 and 5 minutes, then a countdown through the last minute
 - When time is up the TV leaves the app and shows a PIN screen; the PIN adds more time
@@ -25,7 +26,7 @@ TVs that only offer Wireless debugging need `adb pair` first, with the code show
 
 ## Set up on the TV
 
-1. Open **TV Home**, choose **Time limits**, and create a PIN.
+1. Open **TV Home**, choose **Parents**, and create a PIN.
 2. Choose **Turn on**, then switch on **TV Home time limit** in Accessibility.
 3. Switch on **Use as home screen**. The Home button then opens TV Home, also on Google TV models
    that do not let you choose a home app. This needs the time limit to be on. Switch it off to get

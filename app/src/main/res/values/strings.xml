@@ -3,16 +3,14 @@
     <string name="service_label">TV Home time limit</string>
     <string name="service_description">Counts how long the TV is used each day and shows a PIN screen when the time is up. It sees which app is open, but not what is on the screen.</string>
 
-    <string name="parent_area">Time limits</string>
+    <string name="parent_area">Parents</string>
     <string name="tv_settings">TV settings</string>
-    <string name="favourites">Favourites</string>
     <string name="all_apps">All apps</string>
-    <string name="favourite_hint">Hold OK on an app to add it to Favourites or remove it</string>
+    <string name="favourite_hint">OK opens an app. Hold OK to put it on the children\'s page or take it off.</string>
     <string name="cannot_open">This app could not be opened</string>
-    <string name="time_left">%s left today</string>
     <string name="no_limit_today">No time limit today</string>
-    <string name="time_up">Time is up for today</string>
-    <string name="limit_off">Time limit is off. Open Time limits to set it up.</string>
+    <string name="time_up">We landed!</string>
+    <string name="limit_off">The time limit is off. Parents can set it up.</string>
     <string name="hours_minutes">%1$d h %2$d min</string>
     <string name="hours">%d h</string>
     <string name="minutes">%d min</string>
@@ -27,8 +25,7 @@
     <string name="pin_saved">PIN saved</string>
     <string name="delete">Delete digit</string>
 
-    <string name="lock_title">Time is up</string>
-    <string name="lock_message">Today\'s TV time is used. A parent can enter the PIN to add more.</string>
+    <string name="lock_title">The moon is asleep</string>
     <string name="gate_title">Settings are protected</string>
     <string name="gate_message">Enter the PIN to open TV settings.</string>
     <string name="turn_off">Turn TV off</string>
@@ -40,6 +37,7 @@
     <string name="rest_of_day">Rest of today</string>
     <string name="warning">%s of TV time left</string>
 
+    <string name="time_left">%s left today</string>
     <string name="status_on">Time limit is on</string>
     <string name="status_off">Time limit is off</string>
     <string name="turn_on">Turn on</string>
@@ -58,4 +56,18 @@
     <string name="change_pin">Change PIN</string>
     <string name="home_on">Use as home screen: On</string>
     <string name="home_off">Use as home screen: Off</string>
+    <string name="on_front_page">★ %s</string>
+    <string name="no_apps">No apps here yet. Parents can add them under All apps.</string>
+    <string name="hello">Hello, explorer!</string>
+    <string name="trip_going">until the rocket reaches the moon</string>
+    <string name="trip_ending">Almost there! The moon is getting sleepy</string>
+    <string name="trip_free">The rocket can fly as long as it likes</string>
+    <string name="parent_pin">Parents: enter PIN</string>
+    <string-array name="lock_ideas">
+        <item>TV time is over. Shall we draw a rocket?</item>
+        <item>TV time is over. Time for a story!</item>
+        <item>TV time is over. Let\'s play a game together!</item>
+        <item>TV time is over. Can you build a moon base?</item>
+        <item>TV time is over. Let\'s go and jump like astronauts!</item>
+    </string-array>
 </resources>

@@ -281,6 +281,8 @@ class TimerService : AccessibilityService() {
         private val WARN_AT = listOf(10 * MINUTE_MS, 5 * MINUTE_MS)
         private val SETTINGS_PACKAGES = setOf(
             "com.android.tv.settings", "com.android.settings",
+            // TCL's own settings, and its app manager, which can stop or remove apps
+            "com.tcl.settings", "com.tcl.guard",
             // Uninstall prompts
             "com.android.packageinstaller", "com.google.android.packageinstaller",
         )

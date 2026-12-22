@@ -25,7 +25,9 @@ class BlockView(
         pad = findViewById(R.id.pin_pad)
         grants = findViewById(R.id.grants)
         findViewById<TextView>(R.id.title).setText(if (forSettings) R.string.gate_title else R.string.lock_title)
-        findViewById<TextView>(R.id.message).setText(if (forSettings) R.string.gate_message else R.string.lock_message)
+        findViewById<TextView>(R.id.message).text = if (forSettings) context.getString(R.string.gate_message)
+        else resources.getStringArray(R.array.lock_ideas).random()
+        findViewById<MoonView>(R.id.moon).mood = if (forSettings) Mood.HAPPY else Mood.ASLEEP
         findViewById<TextView>(R.id.side_button).apply {
             setText(if (forSettings) R.string.go_back else R.string.turn_off)
             setOnClickListener {
@@ -51,7 +53,7 @@ class BlockView(
     fun showPad() {
         grants.visibility = View.GONE
         pad.visibility = View.VISIBLE
-        pad.ask(R.string.enter_pin)
+        pad.ask(R.string.parent_pin)
         pad.focusPad()
     }
 

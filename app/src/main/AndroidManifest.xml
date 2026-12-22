@@ -52,6 +52,11 @@
             android:exported="false"
             android:screenOrientation="landscape" />
 
+        <activity
+            android:name=".AppsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
         <service
             android:name=".TimerService"
             android:exported="true"

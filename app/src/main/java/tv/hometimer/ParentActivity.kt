@@ -136,6 +136,11 @@ class ParentActivity : Activity() {
             days.addView(row, params(width = LinearLayout.LayoutParams.MATCH_PARENT))
         }
 
+        findViewById<View>(R.id.all_apps).setOnClickListener { startActivity(Intent(this, AppsActivity::class.java)) }
+        findViewById<View>(R.id.tv_settings).setOnClickListener {
+            openSettings(R.string.cannot_open, Intent(Settings.ACTION_SETTINGS))
+        }
+
         val protect = findViewById<TextView>(R.id.protect)
         fun showProtect() = protect.setText(if (store.protectSettings) R.string.protect_on else R.string.protect_off)
         showProtect()

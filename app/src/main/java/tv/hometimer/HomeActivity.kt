@@ -2,34 +2,26 @@ package tv.hometimer
 
 import android.app.Activity
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ResolveInfo
-import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
+import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 
-/** The home screen: clock, time left today, and every app as a large tile. */
+/** The children's home screen: the trip to the moon, and only the apps a parent put here. */
 class HomeActivity : Activity() {
-    private class App(val component: ComponentName, val label: String, val banner: Drawable?, val icon: Drawable) {
-        val key: String get() = component.flattenToShortString()
-    }
-
     private lateinit var store: Store
     private lateinit var rows: LinearLayout
+    private lateinit var journey: JourneyView
     private val handler = Handler(Looper.getMainLooper())
-    private var apps = emptyList<App>()
+    private var shown: List<String>? = null
 
     private val clock = object : Runnable {
         override fun run() {
@@ -38,7 +30,10 @@ class HomeActivity : Activity() {
         }
     }
     private val packageReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = reload()
+        override fun onReceive(context: Context, intent: Intent) {
+            shown = null
+            showApps()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,17 +41,16 @@ class HomeActivity : Activity() {
         setContentView(R.layout.activity_home)
         store = Store.get(this)
         rows = findViewById(R.id.rows)
+        journey = findViewById(R.id.journey)
         findViewById<View>(R.id.parent_button).setOnClickListener {
             startActivity(Intent(this, ParentActivity::class.java))
         }
-        findViewById<View>(R.id.settings_button).setOnClickListener { open(Intent(Settings.ACTION_SETTINGS)) }
         registerReceiver(packageReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         })
-        reload()
     }
 
     override fun onDestroy() {
@@ -66,6 +60,7 @@ class HomeActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        showApps()
         clock.run()
     }
 
@@ -86,115 +81,71 @@ class HomeActivity : Activity() {
     }
 
     private fun showTime() {
-        val text = findViewById<TextView>(R.id.time_text)
-        val bar = findViewById<ProgressBar>(R.id.time_bar)
         val allowed = store.usage.allowed(store.limits)
         val left = store.remaining()
         val on = TimerService.running != null && store.hasPin
-        bar.visibility = if (on && allowed != null) View.VISIBLE else View.INVISIBLE
-        text.text = when {
-            !on -> getString(R.string.limit_off)
-            left == null || allowed == null -> getString(R.string.no_limit_today)
+        val limited = on && left != null && allowed != null
+        val ending = limited && left!! <= 10 * MINUTE_MS
+
+        journey.progress = if (limited && allowed!! > 0) 1f - left!!.toFloat() / allowed else if (limited) 1f else 0f
+        journey.mood = if (limited && left == 0L) Mood.ASLEEP else if (ending) Mood.SLEEPY else Mood.HAPPY
+        findViewById<TextView>(R.id.time_text).text = when {
+            !on -> getString(R.string.hello)
+            !limited -> getString(R.string.no_limit_today)
             left == 0L -> getString(R.string.time_up)
-            else -> getString(R.string.time_left, formatTime(this, left))
+            else -> formatTime(this, left!!)
         }
-        if (allowed != null && left != null && allowed > 0) bar.progress = (1000 * left / allowed).toInt()
+        findViewById<TextView>(R.id.time_note).text = when {
+            !on -> getString(R.string.limit_off)
+            !limited -> getString(R.string.trip_free)
+            left == 0L -> ""
+            ending -> getString(R.string.trip_ending)
+            else -> getString(R.string.trip_going)
+        }
     }
 
-    private fun reload() {
-        apps = loadApps()
-        showApps(focusKey = currentFocus?.tag as? String)
-    }
-
-    private fun loadApps(): List<App> {
-        fun find(category: String): List<ResolveInfo> =
-            packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)
-
-        val tv = find(Intent.CATEGORY_LEANBACK_LAUNCHER)
-        val tvPackages = tv.map { it.activityInfo.packageName }.toSet()
-        // Phone-style apps that were installed on the TV have no TV entry, so stock launchers hide them.
-        val other = find(Intent.CATEGORY_LAUNCHER).filter { it.activityInfo.packageName !in tvPackages }
-        return (tv + other)
-            .filter { it.activityInfo.packageName != packageName }
-            .map {
-                val info = it.activityInfo
-                App(
-                    ComponentName(info.packageName, info.name),
-                    it.loadLabel(packageManager).toString(),
-                    info.loadBanner(packageManager) ?: info.applicationInfo.loadBanner(packageManager),
-                    it.loadIcon(packageManager),
-                )
-            }
-            .distinctBy { it.key }
-            .sortedBy { it.label.lowercase() }
-    }
-
-    private fun showApps(focusKey: String?) {
+    private fun showApps() {
+        val chosen = store.favourites
+        if (chosen == shown) return
+        shown = chosen
         rows.removeAllViews()
-        val byKey = apps.associateBy { it.key }
-        val favourites = store.favourites.mapNotNull { byKey[it] }
-        if (favourites.isNotEmpty()) addSection(R.string.favourites, favourites)
-        addSection(R.string.all_apps, apps - favourites.toSet())
-        rows.addView(TextView(this, null, 0, R.style.Heading).apply { setText(R.string.favourite_hint) })
-
-        val target = focusKey?.let { rows.findViewWithTag<View>(it) }
-            ?: (favourites.firstOrNull() ?: apps.firstOrNull())?.let { rows.findViewWithTag(it.key) }
-        target?.requestFocus()
-        // New tiles may only be able to take the focus once they have been laid out.
-        rows.post { if (rows.findFocus() == null) target?.requestFocus() }
-    }
-
-    private fun addSection(title: Int, items: List<App>) {
-        if (items.isEmpty()) return
-        val heading = TextView(this, null, 0, R.style.Heading)
-        heading.setText(title)
-        heading.setPadding(0, dp(12), 0, dp(4))
-        rows.addView(heading)
-        for (chunk in items.chunked(COLUMNS)) {
+        val byKey = loadApps(this).associateBy { it.key }
+        val apps = chosen.mapNotNull { byKey[it] }
+        findViewById<View>(R.id.no_apps).visibility = if (apps.isEmpty()) View.VISIBLE else View.GONE
+        apps.chunked(COLUMNS).forEachIndexed { r, chunk ->
             val row = LinearLayout(this)
             row.clipChildren = false
-            chunk.forEach { row.addView(tile(it, row)) }
+            row.clipToPadding = false
+            row.gravity = Gravity.CENTER
+            chunk.forEachIndexed { c, app -> row.addView(sticker(app, r * COLUMNS + c, row)) }
             rows.addView(row)
         }
+        // New tiles may only be able to take the focus once they have been laid out.
+        val first = apps.firstOrNull()?.let { rows.findViewWithTag<View>(it.key) } ?: findViewById(R.id.parent_button)
+        first.requestFocus()
+        rows.post { if (rows.findFocus() == null) first.requestFocus() }
     }
 
-    private fun tile(app: App, parent: ViewGroup): View {
-        val view = layoutInflater.inflate(R.layout.item_app, parent, false)
+    /** Tiles look like stickers put on by hand: each a little crooked, straightening up when chosen. */
+    private fun sticker(app: App, index: Int, row: LinearLayout): View {
+        val view = layoutInflater.inflate(R.layout.item_sticker, row, false)
         view.tag = app.key
         view.findViewById<TextView>(R.id.label).text = app.label
-        view.findViewById<View>(R.id.card).clipToOutline = true
-        view.findViewById<ImageView>(R.id.art).apply {
-            setImageDrawable(app.banner ?: app.icon)
-            if (app.banner != null) scaleType = ImageView.ScaleType.CENTER_CROP
-            else setPadding(0, dp(15), 0, dp(15))
-        }
+        view.findViewById<ImageView>(R.id.art).showArt(app)
+        val tilt = TILTS[index % TILTS.size]
+        view.rotation = tilt
         view.setOnFocusChangeListener { v, focused ->
-            val scale = if (focused) 1.08f else 1f
-            v.animate().scaleX(scale).scaleY(scale).setDuration(120).start()
+            v.animate().scaleX(if (focused) 1.13f else 1f).scaleY(if (focused) 1.13f else 1f)
+                .rotation(if (focused) 0f else tilt)
+                .setInterpolator(OvershootInterpolator(3f)).setDuration(260).start()
+            v.translationZ = if (focused) 1f else 0f
         }
-        view.setOnClickListener {
-            open(Intent(Intent.ACTION_MAIN).setComponent(app.component))
-        }
-        view.setOnLongClickListener {
-            val now = store.favourites
-            store.favourites = if (app.key in now) now - app.key else now + app.key
-            showApps(focusKey = app.key)
-            true
-        }
+        view.setOnClickListener { open(app) }
         return view
     }
 
-    private fun open(intent: Intent) {
-        try {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
-        } catch (e: RuntimeException) { // missing, or not allowed to be opened from outside
-            Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-
     private companion object {
-        const val COLUMNS = 5
+        const val COLUMNS = 4
+        val TILTS = floatArrayOf(-2.5f, 2f, -1.5f, 2.5f, 1.5f, -2f, 2.5f)
     }
 }
