@@ -1,6 +1,7 @@
 package tv.hometimer
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -27,6 +28,15 @@ class UsagePolicyTest {
         assertEquals(15 * MINUTE_MS, over.grant(15).remaining(limits))
         assertNull(over.grant(null).remaining(limits))
         assertEquals(0L, UsageState(monday).grant(0).remaining(limits))
+    }
+
+    @Test fun `the day starts at 6 in the morning`() {
+        fun at(day: Int, hour: Int, minute: Int) = usageDay(LocalDateTime.of(2026, 12, day, hour, minute))
+        assertEquals(monday, at(21, 6, 0))
+        assertEquals(monday, at(21, 23, 59))
+        assertEquals(monday, at(22, 1, 17))
+        assertEquals(monday, at(22, 5, 59))
+        assertEquals(monday + 1, at(22, 6, 0))
     }
 
     @Test fun `a new day resets usage and grants, a clock set back does not`() {

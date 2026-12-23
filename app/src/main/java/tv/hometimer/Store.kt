@@ -5,7 +5,7 @@ import android.os.SystemClock
 import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
@@ -28,7 +28,7 @@ class Store private constructor(context: Context) {
 
     val usage: UsageState
         get() {
-            val rolled = state.rollTo(LocalDate.now().toEpochDay())
+            val rolled = state.rollTo(usageDay(LocalDateTime.now()))
             if (rolled != state) save(rolled)
             return state
         }

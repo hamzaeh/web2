@@ -1,7 +1,15 @@
 package tv.hometimer
 
+import java.time.LocalDateTime
+
 const val MINUTE_MS = 60_000L
 const val DAY_MINUTES = 24 * 60
+
+/** Watching after midnight still belongs to the evening before, so it does not use up the next day. */
+const val DAY_STARTS_AT_HOUR = 6L
+
+/** The epoch day that watching at [now] counts for. */
+fun usageDay(now: LocalDateTime): Long = now.minusHours(DAY_STARTS_AT_HOUR).toLocalDate().toEpochDay()
 
 /** Limit value meaning the day is not limited. */
 const val NO_LIMIT = -1
