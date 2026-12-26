@@ -16,7 +16,9 @@ class Store private constructor(context: Context) {
         prefs.getLong("day", 0),
         prefs.getLong("used", 0),
         if (prefs.contains("allowance")) prefs.getLong("allowance", 0) else null,
+        if (prefs.contains("night")) prefs.getLong("night", 0) else null,
     )
+    internal var clock: () -> LocalDateTime = LocalDateTime::now
     private var wrongTries = 0
     private var blockedUntil = 0L
 
@@ -28,7 +30,7 @@ class Store private constructor(context: Context) {
 
     val usage: UsageState
         get() {
-            val rolled = state.rollTo(usageDay(LocalDateTime.now()))
+            val rolled = state.rollTo(usageDay(clock()))
             if (rolled != state) save(rolled)
             return state
         }
@@ -36,6 +38,16 @@ class Store private constructor(context: Context) {
     var limits: List<Int>
         get() = prefs.getString("limits", null)?.split(",")?.map { it.toInt() } ?: List(7) { 120 }
         set(value) = prefs.edit().putString("limits", value.joinToString(",")).apply()
+
+    /** When the TV closes for the night, in minutes after the start of the day, or [NO_LIMIT]. */
+    var bedtime: Int
+        get() = prefs.getInt("bedtime", DEFAULT_BEDTIME)
+        set(value) = prefs.edit().putInt("bedtime", value).apply()
+
+    /** A TV that has just started can have a date in the past, whose time says nothing about bedtime. */
+    private fun untilBed(): Long? = clock().let { if (usageDay(it) < usage.day) null else untilBedtime(it, bedtime) }
+
+    val isNight: Boolean get() = untilBed() == 0L
 
     var protectSettings: Boolean
         get() = prefs.getBoolean("protect", true)
@@ -50,13 +62,13 @@ class Store private constructor(context: Context) {
         get() = prefs.getString("favourites", "")!!.split("|").filter { it.isNotEmpty() }
         set(value) = prefs.edit().putString("favourites", value.joinToString("|")).apply()
 
-    fun remaining(): Long? = usage.remaining(limits)
+    fun remaining(): Long? = usage.remaining(limits, untilBed())
 
     fun use(ms: Long) {
         state = usage.use(ms)
     }
 
-    fun grant(minutes: Int?) = save(usage.grant(minutes))
+    fun grant(minutes: Int?) = save(usage.grant(minutes, isNight))
 
     fun save(newState: UsageState = state) {
         state = newState
@@ -64,6 +76,7 @@ class Store private constructor(context: Context) {
             putLong("day", newState.day)
             putLong("used", newState.usedMs)
             if (newState.allowanceMs == null) remove("allowance") else putLong("allowance", newState.allowanceMs)
+            if (newState.nightAllowanceMs == null) remove("night") else putLong("night", newState.nightAllowanceMs)
         }.apply()
     }
 

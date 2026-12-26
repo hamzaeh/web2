@@ -86,13 +86,12 @@ class HomeActivity : Activity() {
 
     private fun showTime() {
         show(R.id.clock, formatClock(this))
-        val allowed = store.usage.allowed(store.limits)
         val left = store.remaining()
         val on = TimerService.running != null && store.hasPin
-        val limited = on && left != null && allowed != null
+        val limited = on && left != null
         val ending = limited && left!! <= 10 * MINUTE_MS
 
-        journey.progress = if (limited && allowed!! > 0) 1f - left!!.toFloat() / allowed else if (limited) 1f else 0f
+        journey.progress = if (!limited) 0f else if (left == 0L) 1f else store.usage.usedMs.let { it.toFloat() / (it + left!!) }
         journey.mood = if (limited && left == 0L) Mood.ASLEEP else if (ending) Mood.SLEEPY else Mood.HAPPY
         show(R.id.time_text, when {
             !on -> getString(R.string.hello)

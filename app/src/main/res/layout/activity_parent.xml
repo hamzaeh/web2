@@ -39,6 +39,8 @@
                 <TextView style="@style/Heading" android:layout_marginStart="16dp" android:text="@string/daily_hint"
                     android:textColor="@color/text" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/bedtime" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" />
             <LinearLayout android:id="@+id/days" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:orientation="vertical" />
         </LinearLayout>

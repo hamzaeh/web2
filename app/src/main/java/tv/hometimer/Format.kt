@@ -22,11 +22,15 @@ fun formatTime(context: Context, ms: Long): String {
 }
 
 /** The time of day in the TV's own 12- or 24-hour style. */
-fun formatClock(context: Context): String {
+fun formatClock(context: Context, time: LocalTime = LocalTime.now()): String {
     val pattern = if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm a"
-    return LocalTime.now().format(DateTimeFormatter.ofPattern(pattern, context.resources.configuration.locales[0])
+    return time.format(DateTimeFormatter.ofPattern(pattern, context.resources.configuration.locales[0])
         .withDecimalStyle(DecimalStyle.STANDARD))
 }
+
+fun formatBedtime(context: Context, minutes: Int): String =
+    if (minutes == NO_LIMIT) context.getString(R.string.no_bedtime)
+    else formatClock(context, LocalTime.of(DAY_STARTS_AT_HOUR.toInt(), 0).plusMinutes(minutes.toLong()))
 
 fun formatLimit(context: Context, minutes: Int): String = when (minutes) {
     NO_LIMIT -> context.getString(R.string.no_limit)

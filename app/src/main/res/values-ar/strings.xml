@@ -48,8 +48,11 @@
     <string name="two_hours">ساعتان</string>
     <string name="no_limit">بلا حد</string>
     <string name="no_tv">بدون تلفاز</string>
-    <string name="daily_limits">الحدود اليومية</string>
+    <string name="daily_limits">الحدود الزمنية</string>
     <string name="daily_hint">اضغط يمينًا للزيادة ويسارًا للنقصان</string>
+    <string name="bedtime">وقت النوم كل يوم:</string>
+    <string name="no_bedtime">متوقف</string>
+    <string name="bedtime_message">حان وقت النوم. تصبحون على خير!</string>
     <string name="options">الخيارات</string>
     <string name="protect_on">طلب الرمز في إعدادات التلفاز: مفعّل</string>
     <string name="protect_off">طلب الرمز في إعدادات التلفاز: متوقف</string>

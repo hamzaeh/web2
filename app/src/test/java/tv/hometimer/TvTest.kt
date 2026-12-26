@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -21,6 +22,7 @@ import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.time.Duration
+import java.time.LocalDateTime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,6 +54,12 @@ class TvTest {
         Store.reset()
         store = Store.get(context)
         store.limits = List(7) { 60 }
+        startClock(LocalDateTime.of(2026, 12, 21, 12, 0))
+    }
+
+    private fun startClock(at: LocalDateTime) {
+        val start = SystemClock.uptimeMillis()
+        store.clock = { at.plus(Duration.ofMillis(SystemClock.uptimeMillis() - start)) }
     }
 
     @After fun tearDown() { service?.onDestroy() }
@@ -140,6 +148,41 @@ class TvTest {
         assertNotNull(s.block)
     }
 
+    @Test fun `bedtime locks the TV with time left, the PIN opens it, and morning unlocks it`() {
+        store.setPin("1234")
+        startClock(LocalDateTime.of(2026, 12, 21, 21, 45))
+        store.grant(null)
+        val s = startService()
+        wait(minutes = 5, seconds = 2)
+        assertEquals("10 min of TV time left", s.warningText)
+        wait(minutes = 9)
+        assertNull(s.block)
+        wait(minutes = 1)
+        val block = s.block!!
+        assertEquals(context.getString(R.string.bedtime_message), (block.findViewById<TextView>(R.id.message)).text)
+        block.save("lock-bedtime")
+        block.type("1234")
+        block.find(R.string.add_30).performClick()
+        wait(minutes = 29)
+        assertNull(s.block)
+        wait(minutes = 1, seconds = 2)
+        assertNotNull(s.block)
+        wait(minutes = 7 * 60 + 25)
+        assertNotNull(s.block)
+        wait(minutes = 5)
+        assertNull(s.block)
+        assertEquals("1 h", formatTime(context, store.remaining()!!))
+    }
+
+    @Test fun `a wrong date after a power cut does not count as bedtime`() {
+        store.setPin("1234")
+        store.save(store.usage)
+        startClock(LocalDateTime.of(1970, 1, 1, 4, 0))
+        val s = startService()
+        wait(minutes = 1)
+        assertNull(s.block)
+    }
+
     @Test fun `usage survives a restart and does not count while the screen is off`() {
         store.setPin("1234")
         val s = startService()
@@ -150,7 +193,9 @@ class TvTest {
         s.onDestroy()
         service = null
         Store.reset()
-        assertEquals("30 min", formatTime(context, Store.get(context).remaining()!!))
+        val clock = store.clock
+        store = Store.get(context).also { it.clock = clock }
+        assertEquals("30 min", formatTime(context, store.remaining()!!))
     }
 
     @Test fun `never locks before a PIN exists`() {
@@ -334,6 +379,9 @@ class TvTest {
         activity.window.decorView.save("parent")
         repeat(4) { days.getChildAt(0).dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT)) }
         assertEquals(listOf(0, 60, 60, 60, 60, 60, 60), store.limits)
+        val bedtime = activity.findViewById<LinearLayout>(R.id.bedtime).getChildAt(0)
+        bedtime.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT))
+        assertEquals(DEFAULT_BEDTIME - 15, store.bedtime)
         store.limits = List(7) { 0 }
         wait(seconds = 5)
         assertNull(s.block)

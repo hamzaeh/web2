@@ -5,6 +5,7 @@ A simple home screen and daily time limit for Android TV / Google TV (Android 8 
 - A children's home page: time left is a rocket flying to the moon, and only the apps you choose are there
 - Every other app is behind the PIN, under Parents > All apps; hold OK there to add or remove an app
 - A separate limit for each weekday, 2 hours by default; a new day starts at 6 in the morning
+- A bedtime, 22:00 by default: the TV stays locked from then until 6 in the morning, whatever time is left
 - Warnings at 10 and 5 minutes, then a countdown through the last minute
 - When time is up the TV leaves the app and shows a PIN screen; the PIN adds more time
 - TV settings ask for the PIN too, so the limit cannot simply be switched off

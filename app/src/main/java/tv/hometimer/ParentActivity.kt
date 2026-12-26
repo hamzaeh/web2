@@ -119,23 +119,14 @@ class ParentActivity : Activity() {
         val locale = resources.configuration.locales[0]
         for (day in DayOfWeek.values()) {
             val name = day.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-            val row = button { }
-            fun show() {
-                row.text = "$name:  ‹  ${formatLimit(this, store.limits[day.ordinal])}  ›"
+            days.addStepper({ "$name:  ‹  ${formatLimit(this, store.limits[day.ordinal])}  ›" }) { up ->
+                store.limits = store.limits.mapIndexed { i, v -> if (i == day.ordinal) stepLimit(v, up) else v }
             }
-            row.setOnKeyListener { _, code, event ->
-                if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return@setOnKeyListener false
-                if (event.action == KeyEvent.ACTION_DOWN) {
-                    val up = code == KeyEvent.KEYCODE_DPAD_RIGHT
-                    store.limits = store.limits.mapIndexed { i, v -> if (i == day.ordinal) stepLimit(v, up) else v }
-                    show()
-                    showStatus()
-                }
-                true
-            }
-            show()
-            days.addView(row, params(width = LinearLayout.LayoutParams.MATCH_PARENT))
         }
+        findViewById<LinearLayout>(R.id.bedtime)
+            .addStepper({ "${getString(R.string.bedtime)}  ‹  ${formatBedtime(this, store.bedtime)}  ›" }) { up ->
+                store.bedtime = stepBedtime(store.bedtime, up)
+            }
 
         findViewById<View>(R.id.all_apps).setOnClickListener { startActivity(Intent(this, AppsActivity::class.java)) }
         findViewById<View>(R.id.tv_settings).setOnClickListener {
@@ -157,6 +148,22 @@ class ParentActivity : Activity() {
             store.replaceHome = !store.replaceHome
             showHome()
         }
+    }
+
+    /** A row whose value the left and right keys change. */
+    private fun LinearLayout.addStepper(text: () -> String, step: (up: Boolean) -> Unit) {
+        val row = button { }
+        row.text = text()
+        row.setOnKeyListener { _, code, event ->
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return@setOnKeyListener false
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                step(code == KeyEvent.KEYCODE_DPAD_RIGHT)
+                row.text = text()
+                showStatus()
+            }
+            true
+        }
+        addView(row, params(width = LinearLayout.LayoutParams.MATCH_PARENT))
     }
 
     private fun showStatus() {

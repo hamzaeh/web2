@@ -27,6 +27,7 @@ class BlockView(
         grants = findViewById(R.id.grants)
         findViewById<TextView>(R.id.title).setText(if (forSettings) R.string.gate_title else R.string.lock_title)
         findViewById<TextView>(R.id.message).text = if (forSettings) context.getString(R.string.gate_message)
+        else if (store.isNight) context.getString(R.string.bedtime_message)
         else resources.getStringArray(R.array.lock_ideas).random()
         findViewById<MoonView>(R.id.moon).mood = if (forSettings) Mood.HAPPY else Mood.ASLEEP
         findViewById<TextView>(R.id.side_button).apply {

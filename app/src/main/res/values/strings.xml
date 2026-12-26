@@ -48,8 +48,11 @@
     <string name="two_hours">2 hours</string>
     <string name="no_limit">No limit</string>
     <string name="no_tv">No TV</string>
-    <string name="daily_limits">Daily limits</string>
-    <string name="daily_hint">Press left or right to change a day</string>
+    <string name="daily_limits">Limits</string>
+    <string name="daily_hint">Press left or right to change a value</string>
+    <string name="bedtime">Bedtime, every day:</string>
+    <string name="no_bedtime">Off</string>
+    <string name="bedtime_message">It\'s bedtime. Good night!</string>
     <string name="options">Options</string>
     <string name="protect_on">Ask for PIN in TV settings: On</string>
     <string name="protect_off">Ask for PIN in TV settings: Off</string>

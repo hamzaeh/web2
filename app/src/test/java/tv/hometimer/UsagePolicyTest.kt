@@ -46,6 +46,33 @@ class UsagePolicyTest {
         assertEquals(UsageState(monday + 1), state.rollTo(monday + 1))
     }
 
+    @Test fun `bedtime closes the TV until 6 in the morning`() {
+        fun until(day: Int, hour: Int, minute: Int) = untilBedtime(LocalDateTime.of(2026, 12, day, hour, minute), DEFAULT_BEDTIME)
+        assertEquals(16 * 60 * MINUTE_MS, until(21, 6, 0))
+        assertEquals(MINUTE_MS, until(21, 21, 59))
+        for (closed in listOf(until(21, 22, 0), until(22, 0, 30), until(22, 5, 59))) assertEquals(0L, closed)
+        assertNull(untilBedtime(LocalDateTime.of(2026, 12, 21, 23, 0), NO_LIMIT))
+        assertEquals(30 * MINUTE_MS, untilBedtime(LocalDateTime.of(2026, 12, 22, 0, 30), 19 * 60))
+    }
+
+    @Test fun `bedtime comes even with time left or no limit`() {
+        val free = UsageState(monday).use(5 * MINUTE_MS).grant(null)
+        assertEquals(20 * MINUTE_MS, free.remaining(limits, 20 * MINUTE_MS))
+        assertEquals(0L, free.remaining(limits, 0))
+        assertEquals(0L, UsageState(monday).remaining(limits, 0))
+        assertEquals(10 * MINUTE_MS, UsageState(monday).use(50 * MINUTE_MS).remaining(limits, 20 * MINUTE_MS))
+        val night = UsageState(monday).use(70 * MINUTE_MS).grant(30, atNight = true)
+        assertEquals(30 * MINUTE_MS, night.remaining(limits, 0))
+        assertNull(night.grant(null, atNight = true).remaining(limits, 0))
+        assertEquals(UsageState(monday + 1), night.rollTo(monday + 1))
+    }
+
+    @Test fun `bedtime steps from 18 00 to off`() {
+        assertEquals(DEFAULT_BEDTIME + 15, stepBedtime(DEFAULT_BEDTIME, up = true))
+        assertEquals(12 * 60, stepBedtime(12 * 60, up = false))
+        assertEquals(NO_LIMIT, stepBedtime(DAY_MINUTES - 15, up = true))
+    }
+
     @Test fun `limit steps stop at both ends`() {
         assertEquals(75, stepLimit(60, up = true))
         assertEquals(0, stepLimit(0, up = false))
